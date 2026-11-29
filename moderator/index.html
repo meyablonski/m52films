@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Wycena dla Grupy Moderator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Rubik:wght@300;400;500&display=swap">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+/* Layout: brand header, options column on the left, sticky summary on the right (stacks on phones). Single light m52 look by choice. */
+:root {
+  --ziemia: #2E2317;
+  --terakota: #A0725A;
+  --kamien: #BFBEB9;
+  --taupe: #6E5F55;
+  --tlo: #F6F3EF;
+  --papier: #FFFFFF;
+  --jasny: #D9B7A3;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Rubik", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+body { background: var(--papier); color: var(--ziemia); font-family: var(--sans); font-weight: 300; font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 32px 56px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.head img { height: 30px; width: auto; display: block; }
+.eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); font-weight: 400; }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.015em; }
+h1 em, h2 em { font-style: italic; font-weight: 300; }
+.intro { display: grid; gap: 10px; }
+.intro p { margin: 0; max-width: 60ch; color: var(--taupe); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+.options { display: grid; gap: 12px; min-width: 0; }
+.opt { background: var(--tlo); border: 2px solid transparent; padding: 18px 20px; display: grid; gap: 12px; transition: border-color 0.15s ease; }
+.opt.on { border-color: var(--ziemia); background: var(--papier); }
+.opt-row { display: flex; align-items: center; gap: 16px; }
+.opt-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.opt-name { font-family: var(--serif); font-size: 22px; line-height: 1.2; }
+.opt-desc { font-size: 14px; color: var(--taupe); }
+.opt-price { font-family: var(--serif); font-size: 19px; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.opt-price small { display: block; font-family: var(--sans); font-size: 12px; color: var(--taupe); }
+.opt-sum { display: block; margin-top: 4px; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--terakota); }
+.opt-sum.off { color: var(--kamien); }
+.free { font-size: 13px; color: var(--taupe); }
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.radio { display: flex; align-items: center; gap: 8px; border: 1px solid var(--kamien); padding: 10px 14px; min-height: 44px; cursor: pointer; font-size: 15px; background: var(--papier); }
+.radio input { width: 20px; height: 20px; accent-color: var(--ziemia); margin: 0; }
+.radio:has(input:checked) { border-color: var(--ziemia); background: var(--tlo); }
+.radio:has(input:focus-visible) { outline: 2px solid var(--terakota); outline-offset: 2px; }
+.fmt-row { display: flex; align-items: center; gap: 16px; padding-top: 12px; border-top: 1px solid var(--kamien); }
+.fmt-name { flex: 1; font-size: 16px; }
+.fmt-price { font-family: var(--serif); font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fmt-price small { font-family: var(--sans); font-size: 12px; color: var(--taupe); margin-left: 6px; }
+
+/* big touch toggle */
+.toggle { position: relative; width: 56px; height: 32px; flex: none; }
+.toggle input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.toggle span { position: absolute; inset: 0; border-radius: 999px; background: var(--kamien); transition: background 0.15s ease; }
+.toggle span::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--papier); transition: transform 0.15s ease; }
+.toggle input:checked + span { background: var(--ziemia); }
+.toggle input:checked + span::after { transform: translateX(24px); }
+.toggle input:focus-visible + span { outline: 2px solid var(--terakota); outline-offset: 3px; }
+
+.sub-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--taupe); }
+
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--kamien); background: var(--papier); }
+.stepper button { font: inherit; font-size: 22px; width: 48px; height: 48px; border: 0; background: transparent; color: var(--ziemia); cursor: pointer; }
+.stepper button:disabled { color: var(--kamien); cursor: default; }
+.stepper button:focus-visible { outline: 2px solid var(--terakota); outline-offset: -2px; }
+.stepper output { min-width: 44px; text-align: center; font-family: var(--serif); font-size: 24px; font-variant-numeric: tabular-nums; }
+
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ziemia); cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--ziemia); margin: 0; }
+
+.summary { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); background: var(--ziemia); color: var(--papier); padding: 22px 22px 20px; display: grid; gap: 14px; }
+.summary h2 { font-size: 24px; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.lines li { display: flex; justify-content: space-between; gap: 12px; color: #EDE7E1; }
+.lines li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lines .empty { color: var(--jasny); font-style: italic; }
+.totals { border-top: 1px solid rgba(255,255,255,0.25); padding-top: 12px; display: grid; gap: 6px; }
+.tot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
+.tot.big span:last-child { font-family: var(--serif); font-size: 34px; line-height: 1.1; }
+.tot.small { font-size: 14px; color: #EDE7E1; }
+.deposit { font-size: 14px; color: var(--jasny); display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.note { font-size: 12.5px; color: #EDE7E1; line-height: 1.5; margin: 0; }
+.reset { font: inherit; font-size: 13px; background: transparent; color: var(--jasny); border: 1px solid rgba(217,183,163,0.5); padding: 8px 12px; cursor: pointer; justify-self: start; }
+.reset:focus-visible { outline: 2px solid var(--jasny); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.copy { font: inherit; font-size: 14px; font-weight: 400; background: var(--jasny); color: var(--ziemia); border: 0; padding: 10px 16px; cursor: pointer; min-height: 44px; }
+.copy:focus-visible { outline: 2px solid var(--papier); outline-offset: 2px; }
+.reset { min-height: 44px; }
+.copy-text { width: 100%; min-height: 160px; font: 13px/1.5 var(--sans); color: var(--ziemia); background: var(--papier); border: 0; padding: 10px; }
+.hint { background: var(--tlo); border-left: 3px solid var(--terakota); padding: 10px 14px; color: var(--ziemia) !important; font-size: 14px; }
+.foot { font-size: 12px; color: var(--taupe); border-top: 1px solid var(--kamien); padding-top: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .opt-row { flex-wrap: wrap; }
+  .opt-main { flex-basis: calc(100% - 72px); }
+  .opt-price { width: 100%; text-align: left; padding-left: 72px; }
+  .opt-price small { display: inline; margin-left: 6px; }
+  #opt-inv .opt-price { padding-left: 0; }
+  .sub-row { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .opt, .toggle span, .toggle span::after { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMzEzLjc1IDEwMDAuMDAiIHdpZHRoPSIzMzE0IiBoZWlnaHQ9IjEwMDAiPgo8dGl0bGU+bTUyLmZpbG1zPC90aXRsZT4KPHJlY3QgeD0iMC4wMCIgeT0iMC4wMCIgd2lkdGg9IjEwMDAuMDAiIGhlaWdodD0iMTAwMC4wMCIgZmlsbD0iIzJFMjMxNyIvPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0yNzkuMDMgMzkzLjc0TDI3OS4wMyA2NTAuNzBMMzI0Ljc5IDY2MC4zMEwzMjQuNzkgNjY4Ljk0TDE3NC4zOSA2NjguOTRMMTc0LjM5IDY2MC4zMEwyMjAuMTUgNjUwLjcwTDIyMC4xNSAzOTUuMDJRMjE1LjAzIDM5MS44MiAyMDUuNTkgMzg1LjkwUTE5Ni4xNSAzNzkuOTggMTc0LjM5IDM2Ni4yMkwxNzQuMzkgMzYwLjQ2TDI3Ny43NSAzMzEuMzRMMjc5LjAzIDMzMS4zNEwyNzkuMDMgMzkzLjc0Wk00NzMuNTkgNDMzLjQyTDQ3My41OSA2NTAuNzBMNTE5LjM1IDY2MC4zMEw1MTkuMzUgNjY4Ljk0TDM2OC42MyA2NjguOTRMMzY4LjYzIDY2MC4zMEw0MTQuNzEgNjUwLjcwTDQxNC43MSA0MzkuODJRNDE0LjcxIDQxOS45OCA0MDcuODMgNDA2Ljg2UTQwMC45NSAzOTMuNzQgMzg2LjcxIDM4Ny4wMlEzNzIuNDcgMzgwLjMwIDM1MC4wNyAzODAuMzBRMzI3LjM1IDM4MC4zMCAzMDYuMjMgMzg2LjU0UTI4NS4xMSAzOTIuNzggMjcxLjAzIDM5OS44MkwyNjcuMTkgMzkxLjE4UTI5MC44NyAzNzMuNTggMzA4LjE1IDM2Mi41NFEzMjUuNDMgMzUxLjUwIDMzOC44NyAzNDUuNDJRMzUyLjMxIDMzOS4zNCAzNjQuNDcgMzM3LjEwUTM3Ni42MyAzMzQuODYgMzkwLjA3IDMzNC44NlE0MTkuNTEgMzM0Ljg2IDQzNy45MSAzNDUuMjZRNDU2LjMxIDM1NS42NiA0NjQuOTUgMzc3LjQyUTQ3My41OSAzOTkuMTggNDczLjU5IDQzMy40MlpNNjY4LjE1IDQzMy40Mkw2NjguMTUgNjUwLjcwTDcxMy45MSA2NjAuMzBMNzEzLjkxIDY2OC45NEw1NjMuMTkgNjY4Ljk0TDU2My4xOSA2NjAuMzBMNjA5LjI3IDY1MC43MEw2MDkuMjcgNDM5LjgyUTYwOS4yNyA0MTkuOTggNjAyLjM5IDQwNi44NlE1OTUuNTEgMzkzLjc0IDU4MS4yNyAzODcuMDJRNTY3LjAzIDM4MC4zMCA1NDQuNjMgMzgwLjMwUTUyMS45MSAzODAuMzAgNTAwLjc5IDM4Ni41NFE0NzkuNjcgMzkyLjc4IDQ2NS41OSAzOTkuODJMNDYxLjc1IDM5MS4xOFE0ODUuNDMgMzczLjU4IDUwMi43MSAzNjIuNTRRNTE5Ljk5IDM1MS41MCA1MzMuNDMgMzQ1LjQyUTU0Ni44NyAzMzkuMzQgNTU5LjAzIDMzNy4xMFE1NzEuMTkgMzM0Ljg2IDU4NC42MyAzMzQuODZRNjI4Ljc5IDMzNC44NiA2NDguNDcgMzU4LjM4UTY2OC4xNSAzODEuOTAgNjY4LjE1IDQzMy40MloiLz48cGF0aCBmaWxsPSIjQTA3MjVBIiBkPSJNNzQwLjQ4IDYxOS4wM2E0OS45MSA0OS45MSAwIDEgMCA5OS44MyAwYTQ5LjkxIDQ5LjkxIDAgMSAwIC05OS44MyAwWiIvPjxwYXRoIGZpbGw9IiMyRTIzMTciIGQ9Ik0xMzkzLjI1IDQwMy4wMEwxMzkzLjI1IDYwMy43NUwxNDI5LjAwIDYxMS4yNUwxNDI5LjAwIDYxOC4wMEwxMzExLjUwIDYxOC4wMEwxMzExLjUwIDYxMS4yNUwxMzQ3LjI1IDYwMy43NUwxMzQ3LjI1IDQwNC4wMFExMzQzLjI1IDQwMS41MCAxMzM1Ljg4IDM5Ni44OFExMzI4LjUwIDM5Mi4yNSAxMzExLjUwIDM4MS41MEwxMzExLjUwIDM3Ny4wMEwxMzkyLjI1IDM1NC4yNUwxMzkzLjI1IDM1NC4yNUwxMzkzLjI1IDQwMy4wMFpNMTU0NS4yNSA0MzQuMDBMMTU0NS4yNSA2MDMuNzVMMTU4MS4wMCA2MTEuMjVMMTU4MS4wMCA2MTguMDBMMTQ2My4yNSA2MTguMDBMMTQ2My4yNSA2MTEuMjVMMTQ5OS4yNSA2MDMuNzVMMTQ5OS4yNSA0MzkuMDBRMTQ5OS4yNSA0MjMuNTAgMTQ5My44OCA0MTMuMjVRMTQ4OC41MCA0MDMuMDAgMTQ3Ny4zOCAzOTcuNzVRMTQ2Ni4yNSAzOTIuNTAgMTQ0OC43NSAzOTIuNTBRMTQzMS4wMCAzOTIuNTAgMTQxNC41MCAzOTcuMzhRMTM5OC4wMCA0MDIuMjUgMTM4Ny4wMCA0MDcuNzVMMTM4NC4wMCA0MDEuMDBRMTQwMi41MCAzODcuMjUgMTQxNi4wMCAzNzguNjJRMTQyOS41MCAzNzAuMDAgMTQ0MC4wMCAzNjUuMjVRMTQ1MC41MCAzNjAuNTAgMTQ2MC4wMCAzNTguNzVRMTQ2OS41MCAzNTcuMDAgMTQ4MC4wMCAzNTcuMDBRMTUwMy4wMCAzNTcuMDAgMTUxNy4zOCAzNjUuMTJRMTUzMS43NSAzNzMuMjUgMTUzOC41MCAzOTAuMjVRMTU0NS4yNSA0MDcuMjUgMTU0NS4yNSA0MzQuMDBaTTE2OTcuMjUgNDM0LjAwTDE2OTcuMjUgNjAzLjc1TDE3MzMuMDAgNjExLjI1TDE3MzMuMDAgNjE4LjAwTDE2MTUuMjUgNjE4LjAwTDE2MTUuMjUgNjExLjI1TDE2NTEuMjUgNjAzLjc1TDE2NTEuMjUgNDM5LjAwUTE2NTEuMjUgNDIzLjUwIDE2NDUuODggNDEzLjI1UTE2NDAuNTAgNDAzLjAwIDE2MjkuMzggMzk3Ljc1UTE2MTguMjUgMzkyLjUwIDE2MDAuNzUgMzkyLjUwUTE1ODMuMDAgMzkyLjUwIDE1NjYuNTAgMzk3LjM4UTE1NTAuMDAgNDAyLjI1IDE1MzkuMDAgNDA3Ljc1TDE1MzYuMDAgNDAxLjAwUTE1NTQuNTAgMzg3LjI1IDE1NjguMDAgMzc4LjYyUTE1ODEuNTAgMzcwLjAwIDE1OTIuMDAgMzY1LjI1UTE2MDIuNTAgMzYwLjUwIDE2MTIuMDAgMzU4Ljc1UTE2MjEuNTAgMzU3LjAwIDE2MzIuMDAgMzU3LjAwUTE2NjYuNTAgMzU3LjAwIDE2ODEuODggMzc1LjM4UTE2OTcuMjUgMzkzLjc1IDE2OTcuMjUgNDM0LjAwWk0xODI2Ljc1IDYyMy4yNVExODAyLjUwIDYyMy4yNSAxNzg4LjEyIDYxOS42MlExNzczLjc1IDYxNi4wMCAxNzY3LjUwIDYwOC44OFExNzYxLjI1IDYwMS43NSAxNzYxLjI1IDU5MS43NVExNzYxLjI1IDU4MS41MCAxNzY4LjI1IDU3NC4yNVExNzc1LjI1IDU2Ny4wMCAxNzg1LjAwIDU2Ny4wMFExNzg4Ljc1IDU2Ny4wMCAxNzkzLjYyIDU3MC43NVExNzk4LjUwIDU3NC41MCAxODA0Ljg4IDU4MC4xMlExODExLjI1IDU4NS43NSAxODE5LjYyIDU5MS4zOFExODI4LjAwIDU5Ny4wMCAxODM5LjAwIDYwMC43NVExODUwLjAwIDYwNC41MCAxODY0LjI1IDYwNC41MFExODg4Ljc1IDYwNC41MCAxOTA3Ljc1IDU5Mi4zOFExOTI2Ljc1IDU4MC4yNSAxOTM3Ljc1IDU1OS43NVExOTQ4Ljc1IDUzOS4yNSAxOTQ4Ljc1IDUxNC41MFExOTQ4Ljc1IDUwMC41MCAxOTQxLjg4IDQ4Ni43NVExOTM1LjAwIDQ3My4wMCAxOTE3LjM4IDQ2MC43NVExODk5Ljc1IDQ0OC41MCAxODY4LjAwIDQzOS41MFExODM2LjI1IDQzMC41MCAxNzg2Ljc1IDQyNi41MEwxODI4Ljc1IDI2MC41MEwxOTIzLjc1IDI2MC41MEwxOTk1LjUwIDI1MC41MEwxOTc4LjI1IDMwNC41MEwxODMyLjI1IDMwNC41MEwxODQ0LjUwIDI5MS41MEwxNzk5Ljc1IDQxMC4yNUwxODA5Ljc1IDM4MC4wMFExODU0Ljc1IDM4NC41MCAxODg1LjUwIDM5Mi44OFExOTE2LjI1IDQwMS4yNSAxOTM1LjUwIDQxMi41MFExOTU0Ljc1IDQyMy43NSAxOTY1LjAwIDQzNy4wMFExOTc1LjI1IDQ1MC4yNSAxOTc5LjAwIDQ2NC42MlExOTgyLjc1IDQ3OS4wMCAxOTgyLjc1IDQ5My4yNVExOTgyLjc1IDUxOS41MCAxOTcyLjc1IDU0Mi44OFExOTYyLjc1IDU2Ni4yNSAxOTQzLjAwIDU4NC4zOFExOTIzLjI1IDYwMi41MCAxODk0LjEyIDYxMi44OFExODY1LjAwIDYyMy4yNSAxODI2Ljc1IDYyMy4yNVpNMjIzNi4wMCA1ODUuNTBMMjI5MC43NSA1MTUuMDBMMjI5Ny41MCA1MTUuMDBMMjI3Mi41MCA2MjMuMDBMMjI2OC4wMCA2MjMuMDBMMjI0NS43NSA2MTguMDBMMjA0OC43NSA2MTguMDBMMjA0OC43NSA2MTMuNzVMMjE1MS4yNSA1MDAuMDBRMjE3OC4wMCA0NzAuMjUgMjE5Mi4xMiA0NDUuMjVRMjIwNi4yNSA0MjAuMjUgMjIxMS42MiAzOTkuNzVRMjIxNy4wMCAzNzkuMjUgMjIxNy4wMCAzNjMuNzVRMjIxNy4wMCAzMzEuNzUgMjE5Ni4zOCAzMTIuNTBRMjE3NS43NSAyOTMuMjUgMjE0My4wMCAyOTMuMjVRMjEyMS41MCAyOTMuMjUgMjEwMy4zOCAzMDAuNzVRMjA4NS4yNSAzMDguMjUgMjA3MS44OCAzMjUuMzhRMjA1OC41MCAzNDIuNTAgMjA1MS4wMCAzNzEuMDBMMjA0MS41MCAzNjkuMDBRMjA1My4yNSAzMTYuMDAgMjA4NC44OCAyODUuNzVRMjExNi41MCAyNTUuNTAgMjE2NC4wMCAyNTUuNTBRMjE5NC4yNSAyNTUuNTAgMjIxNy42MiAyNjcuMzhRMjI0MS4wMCAyNzkuMjUgMjI1NC4zOCAzMDAuNTBRMjI2Ny43NSAzMjEuNzUgMjI2Ny43NSAzNTAuNTBRMjI2Ny43NSAzNjYuNTAgMjI2My43NSAzODIuMDBRMjI1OS43NSAzOTcuNTAgMjI0OS41MCA0MTQuNzVRMjIzOS4yNSA0MzIuMDAgMjIyMC41MCA0NTMuMjVRMjIwMS43NSA0NzQuNTAgMjE3Mi41MCA1MDIuMjVMMjA4MS4wMCA1ODkuMDBMMjA4OC4wMCA1NzQuMDBMMjI1MC4wMCA1NzQuMDBMMjIzNi4wMCA1ODUuNTBaTTIzNjguNTAgNTUzLjI1UTIzODQuMDAgNTUzLjI1IDIzOTMuODggNTYzLjI1UTI0MDMuNzUgNTczLjI1IDI0MDMuNzUgNTg4LjAwUTI0MDMuNzUgNjAyLjUwIDIzOTMuODggNjEyLjYyUTIzODQuMDAgNjIyLjc1IDIzNjguNTAgNjIyLjc1UTIzNTMuMjUgNjIyLjc1IDIzNDMuMjUgNjEyLjYyUTIzMzMuMjUgNjAyLjUwIDIzMzMuMjUgNTg4LjAwUTIzMzMuMjUgNTczLjI1IDIzNDMuMzggNTYzLjI1UTIzNTMuNTAgNTUzLjI1IDIzNjguNTAgNTUzLjI1Wk0yNDUwLjI1IDM3MS4wMEwyNDUyLjAwIDM2Mi4wMEwyNTkxLjc1IDM2Mi4wMEwyNTkwLjAwIDM3MS4wMEwyNDUwLjI1IDM3MS4wMFpNMjQ4NS41MCA1NDIuNTBRMjQ3MS4wMCA1OTkuNzUgMjQ1Ni43NSA2MzcuMTJRMjQ0Mi41MCA2NzQuNTAgMjQyOC4xMiA2OTUuNzVRMjQxMy43NSA3MTcuMDAgMjM5OS4yNSA3MjUuNjJRMjM4NC43NSA3MzQuMjUgMjM2OS41MCA3MzQuMjVRMjM1My41MCA3MzQuMjUgMjM0NS4yNSA3MjYuMzhRMjMzNy4wMCA3MTguNTAgMjMzNy4wMCA3MDcuMDBRMjMzNy4wMCA2OTcuNzUgMjM0Mi42MiA2OTAuODhRMjM0OC4yNSA2ODQuMDAgMjM1OC4wMCA2ODQuMDBRMjM2Ni4yNSA2ODQuMDAgMjM2OC42MiA2ODkuMDBRMjM3MS4wMCA2OTQuMDAgMjM2Ny43NSA3MDYuMDBRMjM2NC41MCA3MTguMDAgMjM2Ni41MCA3MjIuMDBRMjM2OC41MCA3MjYuMDAgMjM3NC43NSA3MjYuMDBRMjM4NC41MCA3MjYuMDAgMjM5My43NSA3MTkuNzVRMjQwMy4wMCA3MTMuNTAgMjQxMi41MCA2OTcuMTJRMjQyMi4wMCA2ODAuNzUgMjQzMi4xMiA2NTEuMDBRMjQ0Mi4yNSA2MjEuMjUgMjQ1My41MCA1NzQuMjVMMjUwMC41MCAzNzYuNzVRMjUxMi4wMCAzMzAuMDAgMjUzMC4zOCAzMDEuNTBRMjU0OC43NSAyNzMuMDAgMjU3MS4yNSAyNjAuMDBRMjU5My43NSAyNDcuMDAgMjYxNy41MCAyNDcuMDBRMjYzMC41MCAyNDcuMDAgMjYzOC4zOCAyNTAuMjVRMjY0Ni4yNSAyNTMuNTAgMjY1MC4wMCAyNTkuMjVRMjY1My43NSAyNjUuMDAgMjY1My43NSAyNzIuNTBRMjY1My43NSAyODQuMjUgMjY0Ni41MCAyOTEuMjVRMjYzOS4yNSAyOTguMjUgMjYyOS4wMCAyOTguMjVRMjYyMS4wMCAyOTguMjUgMjYxOS4wMCAyOTMuMzhRMjYxNy4wMCAyODguNTAgMjYxOS43NSAyNzYuNzVRMjYyMi41MCAyNjUuMDAgMjYxOS44OCAyNTkuNjJRMjYxNy4yNSAyNTQuMjUgMjYwNy43NSAyNTQuMjVRMjU5My43NSAyNTQuMjUgMjU4MC4wMCAyNjQuMTJRMjU2Ni4yNSAyNzQuMDAgMjU1NC4wMCAyOTcuMTJRMjU0MS43NSAzMjAuMjUgMjUzMS41MCAzNjAuMDBMMjQ4NS41MCA1NDIuNTBaTTI1NjUuMDAgNTk3Ljc1TDI2NDUuNzUgMzY5Ljc1TDI2NTEuNzUgMzgwLjI1UTI2NDQuNzUgMzc3Ljc1IDI2MzIuODggMzgxLjc1UTI2MjEuMDAgMzg1Ljc1IDI2MDQuMDAgMzk5LjI1UTI1ODcuMDAgNDEyLjc1IDI1NjQuMDAgNDM5LjUwTDI1NjIuMDAgNDM4LjAwUTI1ODEuNzUgNDA4LjI1IDI1OTguNTAgMzkwLjUwUTI2MTUuMjUgMzcyLjc1IDI2MjkuNjIgMzY0Ljg4UTI2NDQuMDAgMzU3LjAwIDI2NTYuNTAgMzU3LjAwUTI2NjYuNzUgMzU3LjAwIDI2NjkuNzUgMzYyLjAwUTI2NzIuNzUgMzY3LjAwIDI2NjkuMDAgMzc3LjAwTDI1ODYuMjUgNjA4Ljc1TDI1ODAuMDAgNTk4Ljc1UTI1ODYuNTAgNjAxLjc1IDI1OTguNjIgNTk4LjEyUTI2MTAuNzUgNTk0LjUwIDI2MjguNTAgNTgwLjg4UTI2NDYuMjUgNTY3LjI1IDI2NjkuNTAgNTQxLjAwTDI2NzEuNTAgNTQyLjUwUTI2NDkuNTAgNTczLjI1IDI2MzIuNTAgNTkxLjAwUTI2MTUuNTAgNjA4Ljc1IDI2MDEuODggNjE1Ljg4UTI1ODguMjUgNjIzLjAwIDI1NzYuMjUgNjIzLjAwUTI1NjQuMjUgNjIzLjAwIDI1NjIuNTAgNjE2Ljc1UTI1NjAuNzUgNjEwLjUwIDI1NjUuMDAgNTk3Ljc1Wk0yNjYxLjUwIDI3Mi4wMFEyNjYxLjUwIDI2Ni4yNSAyNjY0LjI1IDI2MS4xMlEyNjY3LjAwIDI1Ni4wMCAyNjcyLjEyIDI1Mi44OFEyNjc3LjI1IDI0OS43NSAyNjg0LjI1IDI0OS43NVEyNjk1LjAwIDI0OS43NSAyNzAwLjg4IDI1Ni41MFEyNzA2Ljc1IDI2My4yNSAyNzA2Ljc1IDI3Mi4wMFEyNzA2Ljc1IDI3OC4wMCAyNzA0LjEyIDI4My4zOFEyNzAxLjUwIDI4OC43NSAyNjk2LjUwIDI5Mi4wMFEyNjkxLjUwIDI5NS4yNSAyNjg0LjI1IDI5NS4yNVEyNjczLjUwIDI5NS4yNSAyNjY3LjUwIDI4OC4xMlEyNjYxLjUwIDI4MS4wMCAyNjYxLjUwIDI3Mi4wMFpNMjc4MC4yNSAyNzguNTBRMjc3NS43NSAyNzcuMDAgMjc2OC4zOCAyNzQuNzVRMjc2MS4wMCAyNzIuNTAgMjc1Mi43NSAyNjkuNzVRMjc0NC41MCAyNjcuMDAgMjczNy4yNSAyNjQuNTBMMjczOC4yNSAyNjEuNzVMMjgxMy41MCAyNDcuMDBMMjgxNS43NSAyNDcuMDBMMjcwMy4wMCA2MDguMjVMMjY5Ni4yNSA1OTguNzVRMjcwMi41MCA2MDEuNTAgMjcxNS4wMCA1OTcuNzVRMjcyNy41MCA1OTQuMDAgMjc0NS44OCA1ODEuMDBRMjc2NC4yNSA1NjguMDAgMjc4Ni43NSA1NDQuMDBMMjc4OC43NSA1NDUuNzVRMjc2Ny41MCA1NzQuNTAgMjc1MC4xMiA1OTEuMzhRMjczMi43NSA2MDguMjUgMjcxOC43NSA2MTUuNjJRMjcwNC43NSA2MjMuMDAgMjY5My4yNSA2MjMuMDBRMjY4My4wMCA2MjMuMDAgMjY3OS42MiA2MTcuODhRMjY3Ni4yNSA2MTIuNzUgMjY4MC4wMCA2MDAuMDBMMjc4MC4yNSAyNzguNTBaTTMwNjkuMDAgNjA4Ljc1TDMwNjMuMDAgNTk5LjUwUTMwNzAuMjUgNjAxLjc1IDMwODMuMTIgNTk3LjYyUTMwOTYuMDAgNTkzLjUwIDMxMTQuMDAgNTc5Ljg4UTMxMzIuMDAgNTY2LjI1IDMxNTQuMjUgNTQxLjAwTDMxNTYuMDAgNTQyLjUwUTMxMzQuMDAgNTczLjUwIDMxMTYuNzUgNTkxLjEyUTMwOTkuNTAgNjA4Ljc1IDMwODUuNzUgNjE1Ljg4UTMwNzIuMDAgNjIzLjAwIDMwNjAuMDAgNjIzLjAwUTMwNDcuMjUgNjIzLjAwIDMwNDQuMzggNjE2Ljc1UTMwNDEuNTAgNjEwLjUwIDMwNDYuNzUgNTk4LjAwTDMxMTEuMjUgNDQxLjAwUTMxMTkuNTAgNDIxLjc1IDMxMjIuMTIgNDEyLjc1UTMxMjQuNzUgNDAzLjc1IDMxMjQuNzUgMzk4Ljc1UTMxMjQuNzUgMzg4LjI1IDMxMTcuNjIgMzgzLjYyUTMxMTAuNTAgMzc5LjAwIDMwOTkuNTAgMzc5LjAwUTMwODMuMDAgMzc5LjAwIDMwNjcuNzUgMzg4Ljc1UTMwNTIuNTAgMzk4LjUwIDMwMzkuMzggNDE0LjEyUTMwMjYuMjUgNDI5Ljc1IDMwMTUuNjIgNDQ3LjYyUTMwMDUuMDAgNDY1LjUwIDI5OTcuNTAgNDgyLjAwTDI5NDkuNzUgNjE4LjAwTDI5MjMuNTAgNjE4LjAwTDI5ODkuMjUgNDMxLjc1UTI5OTIuMDAgNDI0LjUwIDI5OTMuNjIgNDE4LjUwUTI5OTUuMjUgNDEyLjUwIDI5OTYuMTIgNDA3LjM4UTI5OTcuMDAgNDAyLjI1IDI5OTcuMDAgMzk4LjUwUTI5OTcuMDAgMzg4LjAwIDI5OTEuMjUgMzgzLjg4UTI5ODUuNTAgMzc5Ljc1IDI5NzQuNzUgMzc5Ljc1UTI5NTguNzUgMzc5Ljc1IDI5NDQuMTIgMzg5LjAwUTI5MjkuNTAgMzk4LjI1IDI5MTYuNzUgNDEzLjUwUTI5MDQuMDAgNDI4Ljc1IDI4OTMuNjIgNDQ2Ljc1UTI4ODMuMjUgNDY0Ljc1IDI4NzUuNzUgNDgyLjI1TDI4MzAuNTAgNjE4LjAwTDI4MDQuNTAgNjE4LjAwTDI4NzkuMDAgMzk1LjAwUTI4ODEuMjUgMzg4LjUwIDI4NzkuNjIgMzg1LjEyUTI4NzguMDAgMzgxLjc1IDI4NzMuMjUgMzgxLjc1UTI4NjguMDAgMzgxLjc1IDI4NTguMzggMzg3LjUwUTI4NDguNzUgMzkzLjI1IDI4MzQuNzUgNDEwLjM4UTI4MjAuNzUgNDI3LjUwIDI4MDIuMjUgNDYxLjc1TDI3OTkuNzUgNDYwLjUwUTI4MTcuNTAgNDE5LjUwIDI4MzIuNjIgMzk3LjI1UTI4NDcuNzUgMzc1LjAwIDI4NjEuNzUgMzY2LjUwUTI4NzUuNzUgMzU4LjAwIDI4ODkuNTAgMzU4LjAwUTI4OTQuNzUgMzU4LjAwIDI4OTguNzUgMzU4LjYyUTI5MDIuNzUgMzU5LjI1IDI5MDYuMTIgMzYwLjUwUTI5MDkuNTAgMzYxLjc1IDI5MTMuMDAgMzYzLjc1TDI4ODAuMDAgNDY3LjUwTDI4NzYuMDAgNDczLjI1UTI4OTAuMjUgNDQzLjUwIDI5MDMuNjIgNDIxLjYyUTI5MTcuMDAgMzk5Ljc1IDI5MzAuMzggMzg1LjM4UTI5NDMuNzUgMzcxLjAwIDI5NTcuNzUgMzY0LjAwUTI5NzEuNzUgMzU3LjAwIDI5ODcuMDAgMzU3LjAwUTMwMDUuNzUgMzU3LjAwIDMwMTUuMzggMzY1LjAwUTMwMjUuMDAgMzczLjAwIDMwMjUuMDAgMzg5LjUwUTMwMjUuMDAgMzk2LjI1IDMwMjMuMjUgNDA0LjYyUTMwMjEuNTAgNDEzLjAwIDMwMTguMDAgNDIzLjAwTDMwMDEuMjUgNDcwLjI1TDI5OTYuMjUgNDc1Ljc1UTMwMTAuMDAgNDQ4LjI1IDMwMjMuNzUgNDI2LjI1UTMwMzcuNTAgNDA0LjI1IDMwNTEuODggMzg4Ljc1UTMwNjYuMjUgMzczLjI1IDMwODEuMzggMzY1LjEyUTMwOTYuNTAgMzU3LjAwIDMxMTMuMDAgMzU3LjAwUTMxMzMuNTAgMzU3LjAwIDMxNDMuNTAgMzY2LjEyUTMxNTMuNTAgMzc1LjI1IDMxNTMuNTAgMzg5LjAwUTMxNTMuNTAgMzk3LjAwIDMxNTAuNzUgNDA2Ljc1UTMxNDguMDAgNDE2LjUwIDMxMzkuMDAgNDM4LjAwTDMwNjkuMDAgNjA4Ljc1Wk0zMTg0LjI1IDU3NC43NVEzMTg0LjAwIDU4NS41MCAzMTg1LjM4IDU5Mi42MlEzMTg2Ljc1IDU5OS43NSAzMTg5Ljc1IDYwMy43NVEzMTkyLjc1IDYwOC4wMCAzMTk3Ljc1IDYwOS41MFEzMjAyLjc1IDYxMS4wMCAzMjA5LjUwIDYxMS4wMFEzMjI4LjI1IDYxMS4wMCAzMjQxLjc1IDYwNS4xMlEzMjU1LjI1IDU5OS4yNSAzMjYyLjYyIDU4Ny4zOFEzMjcwLjAwIDU3NS41MCAzMjcwLjAwIDU1OC4yNVEzMjcwLjAwIDU1MC43NSAzMjY3LjEyIDU0Mi42MlEzMjY0LjI1IDUzNC41MCAzMjU3LjUwIDUyNC4xMlEzMjUwLjc1IDUxMy43NSAzMjM4LjUwIDQ5OS43NVEzMjI2Ljc1IDQ4NS41MCAzMjE5LjUwIDQ3My43NVEzMjEyLjI1IDQ2Mi4wMCAzMjA5LjI1IDQ1MS44OFEzMjA2LjI1IDQ0MS43NSAzMjA2LjI1IDQzMi4yNVEzMjA2LjI1IDQxMC4yNSAzMjE4LjAwIDM5My4yNVEzMjI5Ljc1IDM3Ni4yNSAzMjQ5LjAwIDM2Ni42MlEzMjY4LjI1IDM1Ny4wMCAzMjkxLjAwIDM1Ny4wMFEzMzA2LjUwIDM1Ny4wMCAzMzE1LjUwIDM2MC4yNVEzMzI0LjUwIDM2My41MCAzMzI4LjM4IDM2OS4wMFEzMzMyLjI1IDM3NC41MCAzMzMyLjI1IDM4Mi4wMFEzMzMyLjI1IDM4OC4yNSAzMzI5LjI1IDM5Mi42MlEzMzI2LjI1IDM5Ny4wMCAzMzE5LjYyIDM5OS4yNVEzMzEzLjAwIDQwMS41MCAzMzAxLjc1IDQwMS41MFEzMzAyLjc1IDM4OS41MCAzMzAxLjYyIDM4Mi43NVEzMzAwLjUwIDM3Ni4wMCAzMjk3LjUwIDM3Mi41MFEzMjk0LjUwIDM2OS4wMCAzMjkwLjM4IDM2Ny43NVEzMjg2LjI1IDM2Ni41MCAzMjc5LjAwIDM2Ni41MFEzMjU2LjAwIDM2Ni41MCAzMjQxLjEyIDM3OS4wMFEzMjI2LjI1IDM5MS41MCAzMjI2LjI1IDQxMy43NVEzMjI2LjI1IDQyMS43NSAzMjI4Ljg4IDQzMC4yNVEzMjMxLjUwIDQzOC43NSAzMjM4LjI1IDQ0OS41MFEzMjQ1LjAwIDQ2MC4yNSAzMjU3LjUwIDQ3NS4yNVEzMjcwLjAwIDQ5MC4yNSAzMjc2Ljc1IDUwMS44OFEzMjgzLjUwIDUxMy41MCAzMjg2LjEyIDUyMi44OFEzMjg4Ljc1IDUzMi4yNSAzMjg4Ljc1IDU0MS4wMFEzMjg4Ljc1IDU2NS4yNSAzMjc2LjI1IDU4My42MlEzMjYzLjc1IDYwMi4wMCAzMjQyLjI1IDYxMi41MFEzMjIwLjc1IDYyMy4wMCAzMTk0LjI1IDYyMy4wMFEzMTc5LjAwIDYyMy4wMCAzMTY5LjYyIDYxOS43NVEzMTYwLjI1IDYxNi41MCAzMTU2LjAwIDYxMC41MFEzMTUxLjc1IDYwNC41MCAzMTUxLjc1IDU5Ni41MFEzMTUxLjc1IDU4OS4yNSAzMTU1LjAwIDU4NC4zOFEzMTU4LjI1IDU3OS41MCAzMTY1LjM4IDU3Ny4xMlEzMTcyLjUwIDU3NC43NSAzMTg0LjI1IDU3NC43NVoiLz4KPC9zdmc+Cg==" alt="m52.films">
+    <span class="eyebrow">Film marki · Grupa Moderator</span>
+  </div>
+
+  <div class="intro">
+    <span class="eyebrow">Wycena</span>
+    <h1>Bydgoszcz, w której <em>chce się mieszkać</em></h1>
+    <p>Wybierz, co ma się znaleźć w filmie. Suma liczy się od razu, a każda pozycja ma swoją cenę. Gdy wybierzecie, kliknijcie „Skopiuj wycenę” i wklejcie ją w odpowiedzi na mój mail.</p>
+  </div>
+
+  <div class="grid">
+    <div class="options">
+      <div class="opt" id="opt-f15">
+        <div class="opt-row">
+          <div class="opt-main"><span class="opt-name">Film 15 s</span><span class="opt-desc">Każdy format osobno. Jedna inwestycja w cenie filmu.</span></div>
+          <div class="opt-price"><span class="opt-sum" data-sum="f15"></span></div>
+        </div>
+        <div class="fmt-row">
+          <label class="toggle"><input type="checkbox" id="f15h" aria-label="Film 15 s, Poziom 16:9"><span></span></label>
+          <span class="fmt-name">Poziom 16:9</span>
+          <span class="fmt-price" data-price="f15h"></span>
+        </div>
+        <div class="fmt-row">
+          <label class="toggle"><input type="checkbox" id="f15v" aria-label="Film 15 s, Pion 9:16"><span></span></label>
+          <span class="fmt-name">Pion 9:16</span>
+          <span class="fmt-price" data-price="f15v"></span>
+        </div>
+      </div>
+
+      <div class="opt" id="opt-f30">
+        <div class="opt-row">
+          <div class="opt-main"><span class="opt-name">Film 30 s</span><span class="opt-desc">Każdy format osobno. Jedna inwestycja w cenie filmu.</span></div>
+          <div class="opt-price"><span class="opt-sum" data-sum="f30"></span></div>
+        </div>
+        <div class="fmt-row">
+          <label class="toggle"><input type="checkbox" id="f30h" aria-label="Film 30 s, Poziom 16:9"><span></span></label>
+          <span class="fmt-name">Poziom 16:9</span>
+          <span class="fmt-price" data-price="f30h"></span>
+        </div>
+        <div class="fmt-row">
+          <label class="toggle"><input type="checkbox" id="f30v" aria-label="Film 30 s, Pion 9:16"><span></span></label>
+          <span class="fmt-name">Pion 9:16</span>
+          <span class="fmt-price" data-price="f30v"></span>
+        </div>
+      </div>
+
+      <div class="opt on" id="opt-inv">
+        <div class="opt-row">
+          <div class="opt-main"><span class="opt-name">Inwestycje w filmie</span><span class="opt-desc">Pierwsza jest w cenie filmu. Każda kolejna to dopłata, raz na całe zamówienie.</span></div>
+          <div class="opt-price"><span data-price="inv"></span><span class="opt-sum" data-sum="inv"></span></div>
+        </div>
+        <div class="sub-row">
+          <span class="stepper"><button type="button" id="inv-minus" aria-label="Mniej inwestycji">−</button><output id="inv-count" aria-live="polite">1</output><button type="button" id="inv-plus" aria-label="Więcej inwestycji">+</button></span>
+          <span id="inv-label">inwestycja</span><span class="free">(pierwsza w cenie filmu, 0 zł)</span>
+        </div>
+      </div>
+
+      <div class="opt" id="opt-dron">
+        <div class="opt-row">
+          <label class="toggle"><input type="checkbox" id="dron" aria-label="Ujęcia z drona"><span></span></label>
+          <div class="opt-main"><span class="opt-name">Ujęcia z drona</span><span class="opt-desc">Tylko przy inwestycjach, które nie mają jeszcze swoich ujęć z drona. W jednym formacie.</span></div>
+          <div class="opt-price"><span data-price="dron"></span><span class="opt-sum" data-sum="dron"></span></div>
+        </div>
+        <div class="sub-row">
+          <span class="stepper"><button type="button" id="dron-minus" aria-label="Mniej inwestycji z dronem">−</button><output id="dron-count" aria-live="polite">1</output><button type="button" id="dron-plus" aria-label="Więcej inwestycji z dronem">+</button></span>
+          <span id="dron-label">inwestycja</span><span class="free" id="dron-of"></span>
+        </div>
+        <div class="sub-row"><label class="check"><input type="checkbox" id="dron2"> Dron także w drugim formacie <span data-price="dron2"></span></label></div>
+      </div>
+
+      <div class="opt" id="opt-lektor">
+        <div class="opt-row">
+          <div class="opt-main"><span class="opt-name">Lektor</span><span class="opt-desc">Głos, który prowadzi film. Obie opcje w tej samej cenie.</span></div>
+          <div class="opt-price"><span data-price="lektor"></span><span class="opt-sum" data-sum="lektor"></span></div>
+        </div>
+        <div class="choice" role="radiogroup" aria-label="Lektor">
+          <label class="radio"><input type="radio" name="lektor" id="lektor-none" value="none"> Bez lektora</label>
+          <label class="radio"><input type="radio" name="lektor" id="lektor-firma" value="firma"> Ktoś z Waszej firmy</label>
+          <label class="radio"><input type="radio" name="lektor" id="lektor-ai" value="ai"> Głos AI</label>
+        </div>
+      </div>
+    </div>
+
+    <aside class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h">Twoja wycena</h2>
+      <ul class="lines" id="lines"></ul>
+      <div class="totals">
+        <div class="tot big"><span>Netto</span><span id="t-net">0 zł</span></div>
+        <div class="tot small"><span>VAT 23%</span><span id="t-vat">0 zł</span></div>
+        <div class="tot small"><span>Brutto</span><span id="t-gross">0 zł</span></div>
+      </div>
+      <div class="deposit"><span>Zaliczka 50% przy akceptacji</span><span id="t-dep">0 zł netto</span></div>
+      <p class="note">Wycena orientacyjna. Ostateczną kwotę potwierdzę mailem po Waszym wyborze.</p>
+      <div class="actions"><button type="button" class="copy" id="copy">Skopiuj wycenę</button><button type="button" class="reset" id="reset">Wróć do przykładu</button></div>
+      <textarea id="copy-text" class="copy-text" readonly hidden aria-label="Wycena do skopiowania"></textarea>
+      <p class="note" id="copy-msg" aria-live="polite"></p>
+    </aside>
+  </div>
+
+  <div class="foot">
+    <span>Michał Jabłoński · m52.films · tel. 501 698 896 · Instagram @m52.films</span>
+    <span>Ceny netto · grudzień 2026</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Prices in PLN net, set by Michał on 2026-11-29.
+  var PRICE = { f15: 650, f30: 850, nextInvestment: 650, dronPerInvestment: 250, dron2PerInvestment: 250, lektor: 350 };
+  var MAX_INV = 10;
+  var EXAMPLE = { f15h: true, f15v: false, f30h: true, f30v: false, inv: 3, dron: true, dronInv: 3, dron2: false, lektor: 'firma' };
+  var LEKTOR = { firma: 'Lektor: ktoś z Waszej firmy', ai: 'Lektor: głos AI' };
+  var FILMS = [['f15h', 'Film 15 s, poziom 16:9', 'f15'], ['f15v', 'Film 15 s, pion 9:16', 'f15'], ['f30h', 'Film 30 s, poziom 16:9', 'f30'], ['f30v', 'Film 30 s, pion 9:16', 'f30']];
+
+  var state = JSON.parse(JSON.stringify(EXAMPLE));
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('pl-PL').replace(/\u202f/g, '\u00a0') + '\u00a0zł'; };
+  var invWord = function (n) {
+    if (n === 1) return 'inwestycja';
+    var d = n % 10, t = n % 100;
+    return (d >= 2 && d <= 4 && (t < 12 || t > 14)) ? 'inwestycje' : 'inwestycji';
+  };
+  var anyFilm = function () { return state.f15h || state.f15v || state.f30h || state.f30v; };
+
+  function lines() {
+    var out = [];
+    FILMS.forEach(function (f) { if (state[f[0]]) out.push([f[1], PRICE[f[2]]]); });
+    if (anyFilm() && state.inv > 1) out.push(['Kolejne inwestycje: ' + (state.inv - 1) + ' × ' + fmt(PRICE.nextInvestment), (state.inv - 1) * PRICE.nextInvestment]);
+    if (anyFilm() && state.dron) out.push(['Dron: ' + state.dronInv + ' × ' + fmt(PRICE.dronPerInvestment), state.dronInv * PRICE.dronPerInvestment]);
+    if (anyFilm() && state.dron && state.dron2) out.push(['Dron w drugim formacie: ' + state.dronInv + ' × ' + fmt(PRICE.dron2PerInvestment), state.dronInv * PRICE.dron2PerInvestment]);
+    if (anyFilm() && state.lektor !== 'none') out.push([LEKTOR[state.lektor], PRICE.lektor]);
+    return out;
+  }
+
+  function render() {
+    FILMS.forEach(function (f) { $(f[0]).checked = state[f[0]]; });
+    $('dron').checked = state.dron; $('dron2').checked = state.dron2; $('dron2').disabled = !state.dron;
+    ['none', 'firma', 'ai'].forEach(function (v) { $('lektor-' + v).checked = state.lektor === v; });
+    if (state.dronInv > state.inv) state.dronInv = state.inv;
+    $('dron-count').textContent = state.dronInv;
+    $('dron-label').textContent = invWord(state.dronInv);
+    $('dron-of').textContent = '(z ' + state.inv + ' w filmie)';
+    $('dron-minus').disabled = !state.dron || state.dronInv <= 1;
+    $('dron-plus').disabled = !state.dron || state.dronInv >= state.inv;
+    $('opt-f15').classList.toggle('on', state.f15h || state.f15v);
+    $('opt-f30').classList.toggle('on', state.f30h || state.f30v);
+    $('opt-dron').classList.toggle('on', state.dron);
+    $('opt-lektor').classList.toggle('on', state.lektor !== 'none');
+    $('inv-count').textContent = state.inv;
+    $('inv-label').textContent = invWord(state.inv);
+    $('inv-minus').disabled = state.inv <= 1;
+    $('inv-plus').disabled = state.inv >= MAX_INV;
+
+    var P = function (k, html) { document.querySelectorAll('[data-price="' + k + '"]').forEach(function (el) { el.innerHTML = html; }); };
+    ['f15h', 'f15v'].forEach(function (k) { P(k, fmt(PRICE.f15) + '<small>netto</small>'); });
+    ['f30h', 'f30v'].forEach(function (k) { P(k, fmt(PRICE.f30) + '<small>netto</small>'); });
+    P('inv', '+' + fmt(PRICE.nextInvestment) + '<small>za każdą od drugiej</small>');
+    P('dron', fmt(PRICE.dronPerInvestment) + '<small>za inwestycję</small>');
+    P('dron2', '(+' + fmt(PRICE.dron2PerInvestment) + ' za inwestycję)');
+    P('lektor', fmt(PRICE.lektor) + '<small>netto, każda opcja</small>');
+
+    var films = anyFilm();
+    var S = function (k, on, amount, label) { document.querySelectorAll('[data-sum="' + k + '"]').forEach(function (el) { el.textContent = on ? 'W wycenie: ' + fmt(amount) : (label || 'Nie wybrano'); el.classList.toggle('off', !on); }); };
+    var n15 = (state.f15h ? 1 : 0) + (state.f15v ? 1 : 0), n30 = (state.f30h ? 1 : 0) + (state.f30v ? 1 : 0);
+    S('f15', n15 > 0, n15 * PRICE.f15);
+    S('f30', n30 > 0, n30 * PRICE.f30);
+    S('inv', films && state.inv > 1, (state.inv - 1) * PRICE.nextInvestment, films ? 'W wycenie: 0 zł' : 'Najpierw wybierz film');
+    var dronSum = state.dronInv * (PRICE.dronPerInvestment + (state.dron2 ? PRICE.dron2PerInvestment : 0));
+    S('dron', films && state.dron, dronSum);
+    S('lektor', films && state.lektor !== 'none', PRICE.lektor);
+
+    var ls = lines();
+    var ul = $('lines');
+    ul.replaceChildren();
+    if (!ls.length) {
+      var li0 = document.createElement('li'); li0.className = 'empty';
+      li0.textContent = 'Wybierz film 15 s albo 30 s, żeby zobaczyć sumę.';
+      ul.appendChild(li0);
+    }
+    var net = 0;
+    ls.forEach(function (l) {
+      net += l[1];
+      var li = document.createElement('li');
+      var a = document.createElement('span'); a.textContent = l[0];
+      var b = document.createElement('span'); b.textContent = fmt(l[1]);
+      li.append(a, b); ul.appendChild(li);
+    });
+    var vat = Math.round(net * 0.23);
+    $('t-net').textContent = fmt(net);
+    $('t-vat').textContent = fmt(vat);
+    $('t-gross').textContent = fmt(net + vat);
+    $('t-dep').textContent = fmt(net / 2) + ' netto';
+    document.querySelectorAll('input[type=checkbox], input[type=radio]').forEach(function (i) { i.toggleAttribute('checked', i.checked); });
+  }
+
+  ['f15h', 'f15v', 'f30h', 'f30v', 'dron', 'dron2'].forEach(function (id) {
+    $(id).addEventListener('change', function (e) { state[id] = e.target.checked; if (id === 'dron' && !state.dron) state.dron2 = false; render(); });
+  });
+  $('inv-minus').addEventListener('click', function () { if (state.inv > 1) { state.inv--; render(); } });
+  $('inv-plus').addEventListener('click', function () { if (state.inv < MAX_INV) { state.inv++; render(); } });
+  ['none', 'firma', 'ai'].forEach(function (v) { $('lektor-' + v).addEventListener('change', function () { state.lektor = v; render(); }); });
+  $('dron-minus').addEventListener('click', function () { if (state.dronInv > 1) { state.dronInv--; render(); } });
+  $('dron-plus').addEventListener('click', function () { if (state.dronInv < state.inv) { state.dronInv++; render(); } });
+  function summaryText() {
+    var out = ['Wycena filmu marki: Grupa Moderator (m52.films)', ''];
+    var net = 0;
+    lines().forEach(function (l) { net += l[1]; out.push(l[0] + (l[0].indexOf(':') >= 0 ? ' = ' : ': ') + fmt(l[1])); });
+    var vat = Math.round(net * 0.23);
+    out.push('', 'Netto: ' + fmt(net), 'VAT 23%: ' + fmt(vat), 'Brutto: ' + fmt(net + vat), 'Zaliczka 50%: ' + fmt(net / 2) + ' netto');
+    return out.join('\n').replace(/\u00a0/g, ' ');
+  }
+  $('copy').addEventListener('click', function () {
+    var text = summaryText(), msg = $('copy-msg'), ta = $('copy-text');
+    var fallback = function () {
+      ta.value = text; ta.hidden = false; ta.focus(); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      msg.textContent = ok ? 'Skopiowane. Wklejcie wycenę w odpowiedzi na mail.' : 'Zaznaczyłem tekst wyceny powyżej. Skopiujcie go (Ctrl+C lub Cmd+C) i wklejcie w mail.';
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { ta.hidden = true; msg.textContent = 'Skopiowane. Wklejcie wycenę w odpowiedzi na mail.'; }, fallback);
+    } else { fallback(); }
+  });
+  $('reset').addEventListener('click', function () { state = JSON.parse(JSON.stringify(EXAMPLE)); render(); });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
