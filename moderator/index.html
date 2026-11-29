@@ -211,7 +211,7 @@ h1 em, h2 em { font-style: italic; font-weight: 300; }
       </div>
       <div class="deposit"><span>Zaliczka 50% przy akceptacji</span><span id="t-dep">0 zł netto</span></div>
       <p class="note">Wycena orientacyjna. Ostateczną kwotę potwierdzę mailem po Waszym wyborze.</p>
-      <div class="actions"><button type="button" class="copy" id="copy">Skopiuj wycenę</button><button type="button" class="reset" id="reset">Wróć do przykładu</button></div>
+      <div class="actions"><button type="button" class="copy" id="copy">Skopiuj wycenę</button><button type="button" class="reset" id="reset">Wyczyść wybór</button></div>
       <textarea id="copy-text" class="copy-text" readonly hidden aria-label="Wycena do skopiowania"></textarea>
       <p class="note" id="copy-msg" aria-live="polite"></p>
     </aside>
@@ -228,7 +228,7 @@ h1 em, h2 em { font-style: italic; font-weight: 300; }
   // Prices in PLN net, set by Michał on 2026-11-29.
   var PRICE = { f15: 650, f30: 850, nextInvestment: 650, dronPerInvestment: 250, dron2PerInvestment: 250, lektor: 350 };
   var MAX_INV = 10;
-  var EXAMPLE = { f15h: true, f15v: false, f30h: true, f30v: false, inv: 3, dron: true, dronInv: 3, dron2: false, lektor: 'firma' };
+  var EXAMPLE = { f15h: false, f15v: false, f30h: false, f30v: false, inv: 1, dron: false, dronInv: 1, dron2: false, lektor: 'none' };
   var LEKTOR = { firma: 'Lektor: ktoś z Waszej firmy', ai: 'Lektor: głos AI' };
   var FILMS = [['f15h', 'Film 15 s, poziom 16:9', 'f15'], ['f15v', 'Film 15 s, pion 9:16', 'f15'], ['f30h', 'Film 30 s, poziom 16:9', 'f30'], ['f30v', 'Film 30 s, pion 9:16', 'f30']];
 
