@@ -104,7 +104,9 @@ h1 em, h2 em { font-style: italic; font-weight: 300; }
 @media (max-width: 560px) {
   .opt-row { flex-wrap: wrap; }
   .opt-main { flex-basis: calc(100% - 72px); }
-  .opt-price { width: 100%; text-align: left; padding-left: 72px; }
+  .opt-price { width: 100%; text-align: left; padding-left: 0; }
+  .opt-row:has(.toggle) .opt-price { padding-left: 72px; }
+  .opt-row:not(:has(.toggle)) .opt-main { flex-basis: 100%; }
   .opt-price small { display: inline; margin-left: 6px; }
   #opt-inv .opt-price { padding-left: 0; }
   .sub-row { gap: 8px; }
