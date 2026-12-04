@@ -214,3 +214,18 @@ button { font: inherit; color: inherit; }
 .okno .karta .przelacznik.maly button.aktywna { background: #fff; color: var(--tekst); }
 .okno .karta img[hidden] { display: none; }
 .okno .karta .przelacznik.maly button { white-space: nowrap; flex: none; }
+
+/* --- wersja pionowa na telefon (04.12.2026): obraz na cala szerokosc u gory, nizszy panel na dole --- */
+#makieta.pion .panel { max-height: 25vh; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); }
+#makieta.pion .panel h2 { padding: 10px 14px 0; font-size: 16px; }
+#makieta.pion .panel .pod { padding: 0 14px 6px; font-size: 12px; }
+#makieta.pion .panel .lista { padding: 2px 6px 6px; }
+#makieta.pion .wiersz { padding: 7px 10px; font-size: 14px; }
+#makieta.pion .wiersz .opis { font-size: 11.5px; margin-top: 0; }
+#makieta.pion .przelacznik { margin: 6px 10px 0; }
+#makieta.pion .przelacznik button { padding: 5px 8px; font-size: 12.5px; }
+#makieta.pion .zakladki { padding: 6px 10px 2px; gap: 4px; }
+#makieta.pion .zakladki button { padding: 4px 9px; font-size: 12px; }
+#makieta.pion .legenda { padding: 5px 14px 7px; gap: 10px; font-size: 11px; }
+#makieta.pion .panel.kompakt { width: auto; }
+#makieta.pion .podpowiedz { bottom: calc(25vh + 18px); font-size: 12.5px; padding: 7px 13px; }

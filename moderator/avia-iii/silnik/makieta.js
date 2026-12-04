@@ -5,9 +5,17 @@
    Adres widoku jest w linku (#b3/p0/m37), wiec mozna wyslac link do konkretnego mieszkania. */
 (function () {
   "use strict";
-  const U = window.MAKIETA_USTAWIENIA || {};
+  const U0 = window.MAKIETA_USTAWIENIA || {};
   const D = window.MAKIETA_DANE || { budynki: [] };
-  const PRZ = window.MAKIETA_PRZEKROJE || {};   // przekroje 3D pieter (opcjonalnie): {nr_budynku: {nr_pietra: {obraz, w, h, obrysy}}}
+  const PRZ0 = window.MAKIETA_PRZEKROJE || {};   // przekroje 3D pieter (opcjonalnie): {nr_budynku: {nr_pietra: {obraz, w, h, obrysy}}}
+  // 04.12.2026: wersja pionowa na telefon trzymany pionowo (U.pion w ustawienia.js): pionowe obrazy, obrysy i filmy
+  // zastepuja poziome; czego nie ma w U.pion, zostaje z wersji poziomej
+  const pionowy = () => innerHeight > innerWidth && innerWidth < 900;
+  const PION = !!U0.pion && pionowy();
+  const U = PION ? Object.assign({}, U0, U0.pion, { budynki: (U0.budynki || []).map((b) => Object.assign({}, b, (U0.pion.budynki || {})[b.nr] || {})) }) : U0;
+  const PRZ = {};
+  Object.keys(PRZ0).forEach((k) => { PRZ[k] = Object.assign({}, PRZ0[k]); });
+  if (PION && U0.pion.przekroje) Object.entries(U0.pion.przekroje).forEach(([k, pp]) => { PRZ[k] = Object.assign(PRZ[k] || {}, pp); });
   let tryb3d = true;                             // widok pietra: 3D (jesli jest przekroj) albo rzut 2D
   const NS = "http://www.w3.org/2000/svg";
   const dotyk = window.matchMedia("(hover: none)").matches;
@@ -53,6 +61,9 @@
 
   // ---------- szkielet strony ----------
   const root = document.getElementById("makieta");
+  root.classList.toggle("pion", PION);
+  // obrot telefonu: przeladuj strone w drugiej wersji (pionowa <-> pozioma), ten sam widok z linku
+  if (U0.pion) addEventListener("resize", () => { if (pionowy() !== PION) location.reload(); });
   if (U.kolor) document.documentElement.style.setProperty("--akcent", U.kolor);
   document.title = (U.nazwa || "Makieta") + " · interaktywna makieta";
 
@@ -113,6 +124,16 @@
     const k = Lw.kadr || [0, 0, iw, ih];
     const kw = k[2] - k[0], kh = k[3] - k[1];
     let s = Lw.tryb === "contain" ? Math.min(o.w / kw, o.h / kh) : Math.max(o.w / kw, o.h / kh);
+    // wersja pionowa: caly obraz zawsze widoczny (telefon: na cala szerokosc, u gory; tablet: na cala wysokosc, na srodku),
+    // reszte ekranu wypelnia rozmyte tlo (i panel na dole)
+    if (PION && Lw.tryb === "cover" && !Lw.dopasuj && !Lw.ognisko) {
+      s = Math.min(o.w / kw, o.h / kh);
+      const w = kw * s, h = kh * s, x = o.x + (o.w - w) / 2, y = o.y;
+      Object.assign(Lw.obraz.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+      Object.assign(Lw.img.style, { left: -k[0] * s + "px", top: -k[1] * s + "px", width: iw * s + "px", height: ih * s + "px" });
+      Lw.s = s; Lw.x = x - k[0] * s; Lw.y = y - k[1] * s;
+      return;
+    }
     // waski ekran: zmniejsz tak, zeby cala zabudowa (Lw.dopasuj) byla widoczna; reszte wypelnia rozmyte tlo
     if (Lw.tryb === "cover" && Lw.dopasuj) {
       const B = Lw.dopasuj, wolneW = o.cx ? Math.min(o.cx * 2, o.w) : o.w, wolneH = o.cy ? Math.min(o.cy * 2, o.h) : o.h;
@@ -137,7 +158,13 @@
     Lw.svg.setAttribute("preserveAspectRatio", "none");
     rozmiesc(Lw);
   }
-  addEventListener("resize", () => { Object.values(L).forEach(rozmiesc); if (stan.b && !stan.p && warstwaAktywna === L.osiedle) przybliz(budynek(stan.b), false); });
+  // wersja pionowa: film ulozony dokladnie jak obraz (na cala szerokosc, u gory), zeby koniec filmu nie przeskakiwal
+  function ulozFilmy() {
+    if (!PION) return;
+    [film, film2].forEach((f) => { f.style.objectFit = "contain"; f.style.objectPosition = "50% 0%"; });
+  }
+  ulozFilmy();
+  addEventListener("resize", () => { ulozFilmy(); Object.values(L).forEach(rozmiesc); if (stan.b && !stan.p && warstwaAktywna === L.osiedle) przybliz(budynek(stan.b), false); });
 
   const bbox = (pts) => {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
