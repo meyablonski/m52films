@@ -311,7 +311,7 @@
       const ob = obrysM(m);
       if (!ob) return;
       const s = status(m.status);
-      const poly = wielokat(ob, "s-" + s);
+      const poly = wielokat(ob, "s-" + s + (zeSpacerem(m) ? " ze-spacerem" : ""));   // 05.12: wyroznienie mieszkania ze spacerem 3D
       poly.addEventListener("click", () => idz({ b: b.nr, p: p.nr, m: m.nr }));
       poly.addEventListener("mouseenter", (e) => { podswietlMieszk(m.nr, true); pokazDymek(e, dymekMieszk(m)); });
       poly.addEventListener("mousemove", przesunDymek);
@@ -319,9 +319,11 @@
       Lw.svg.append(poly); obrysyMieszk[m.nr] = poly;
     });
   }
+  // 05.12: U.wyroznij_spacer - mieszkania z wlasnym spacerem 3D maja inny kolor, znaczek na liscie i pozycje w legendzie
+  function zeSpacerem(m) { return !!(U.wyroznij_spacer && m.spacer); }
   function dymekMieszk(m) {
     const s = status(m.status);
-    return `<b>M${esc(m.nr)}</b> · ${statusNazwa[s]}<br>${m2(m.m2)} · ${pokojeTxt(m.pokoje)}${s !== "sprzedane" && m.cena ? " · " + zl(m.cena) : ""}`;
+    return `<b>M${esc(m.nr)}</b>${zeSpacerem(m) ? " · <i>spacer 3D</i>" : ""} · ${statusNazwa[s]}<br>${m2(m.m2)} · ${pokojeTxt(m.pokoje)}${s !== "sprzedane" && m.cena ? " · " + zl(m.cena) : ""}`;
   }
   function podswietlMieszk(nr, on) {
     obrysyMieszk[nr] && obrysyMieszk[nr].classList.toggle("podswietl", on);
@@ -408,14 +410,15 @@
       const s = status(m.status);
       const r = el("button", "wiersz" + (String(m.nr) === String(mWybrane) ? " wybrany" : ""));
       r.dataset.m = m.nr;
-      r.innerHTML = `<span><span class="glowna">M${esc(m.nr)}</span><span class="opis">${m2(m.m2)} · ${pokojeTxt(m.pokoje)}</span></span>` +
+      r.innerHTML = `<span><span class="glowna">M${esc(m.nr)}${zeSpacerem(m) ? ' <span class="znaczek s-spacer">spacer 3D</span>' : ""}</span><span class="opis">${m2(m.m2)} · ${pokojeTxt(m.pokoje)}</span></span>` +
         (s === "wolne" && m.cena ? `<span class="cena">${zl(m.cena)}</span>` : `<span class="znaczek s-${s}">${statusNazwa[s]}</span>`);
       r.addEventListener("click", () => idz({ b: b.nr, p: p.nr, m: m.nr }));
       r.addEventListener("mouseenter", () => obrysyMieszk[m.nr] && obrysyMieszk[m.nr].classList.add("podswietl"));
       r.addEventListener("mouseleave", () => obrysyMieszk[m.nr] && obrysyMieszk[m.nr].classList.remove("podswietl"));
       lista.append(r);
     });
-    const leg = el("div", "legenda", `<span><i style="background:rgba(var(--wolne),.45)"></i>wolne</span><span><i style="background:rgba(var(--rezerwacja),.55)"></i>rezerwacja</span><span><i style="background:rgba(var(--sprzedane),.55)"></i>sprzedane</span>`);
+    const leg = el("div", "legenda", `<span><i style="background:rgba(var(--wolne),.45)"></i>wolne</span><span><i style="background:rgba(var(--rezerwacja),.55)"></i>rezerwacja</span><span><i style="background:rgba(var(--sprzedane),.55)"></i>sprzedane</span>` +
+      (U.wyroznij_spacer && ms.some(zeSpacerem) ? `<span><i style="background:rgba(var(--spacer),.6)"></i>ze spacerem 3D</span>` : ""));
     if (przel) panel.append(przel);
     panel.append(zak, lista, leg);
   }

@@ -4,6 +4,7 @@
   --wolne: 72, 150, 82;
   --rezerwacja: 214, 154, 44;
   --sprzedane: 150, 150, 150;
+  --spacer: 38, 132, 214;   /* 05.12: mieszkania ze spacerem 3D */
   --tlo-panelu: rgba(255, 255, 255, 0.94);
   --tekst: #1d1b19;
   --tekst-2: #6b655f;
@@ -37,6 +38,8 @@ button { font: inherit; color: inherit; }
 .rzut.w3d .obrys.s-sprzedane { fill: rgba(60, 60, 60, 0.42); }
 .rzut.w3d .obrys:hover, .rzut.w3d .obrys.podswietl { stroke: #fff; stroke-width: 3; }
 .rzut.w3d .obrys.s-wolne:hover, .rzut.w3d .obrys.s-wolne.podswietl { fill: rgba(var(--wolne), 0.55); }
+.rzut .obrys.ze-spacerem, .rzut.w3d .obrys.ze-spacerem { fill: rgba(var(--spacer), 0.42); stroke: rgb(var(--spacer)); stroke-width: 2.5; }
+.rzut .obrys.ze-spacerem:hover, .rzut .obrys.ze-spacerem.podswietl, .rzut.w3d .obrys.ze-spacerem:hover, .rzut.w3d .obrys.ze-spacerem.podswietl { fill: rgba(var(--spacer), 0.62); stroke: #fff; stroke-width: 3; }
 .w-rzucie .znak-wodny { color: var(--tekst-2); text-shadow: none; }
 #makieta:has(.rzut.w3d.aktywna) .znak-wodny { color: rgba(255,255,255,.8); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .przelacznik { display: flex; margin: 12px 12px 0; background: rgba(0,0,0,.06); border-radius: 999px; padding: 3px; }
@@ -118,6 +121,7 @@ button { font: inherit; color: inherit; }
 .znaczek.s-wolne { background: rgba(var(--wolne), 0.14); color: rgb(52, 116, 60); }
 .znaczek.s-rezerwacja { background: rgba(var(--rezerwacja), 0.18); color: rgb(150, 100, 18); }
 .znaczek.s-sprzedane { background: rgba(var(--sprzedane), 0.2); color: #5e5e5e; }
+.znaczek.s-spacer { background: rgba(var(--spacer), 0.16); color: rgb(24, 96, 166); font-size: 10.5px; padding: 2px 7px; margin-left: 6px; vertical-align: 2px; }
 .znaczek.s-wkrotce { background: rgba(0,0,0,.06); color: var(--tekst-2); }
 .zakladki { display: flex; gap: 6px; padding: 12px 12px 4px; flex-wrap: wrap; }
 .zakladki button { border: 1px solid var(--linia); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; }

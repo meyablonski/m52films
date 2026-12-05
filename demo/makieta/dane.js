@@ -170,7 +170,8 @@ window.MAKIETA_DANE = {
        "m2": 41.142,
        "pokoje": 2,
        "cena": 436084,
-       "status": "Dostępne"
+       "status": "Dostępne",
+       "spacer": "../spacer/"
       },
       {
        "nr": "11",

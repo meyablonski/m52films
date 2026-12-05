@@ -7,6 +7,7 @@ window.MAKIETA_USTAWIENIA = {
   "link": "https://www.instagram.com/m52.films/"
  },
  "tylko3d": true,
+ "wyroznij_spacer": true,
  "osiedle": {
   "obraz": "obrazy/osiedle.jpg?v=1",
   "w": 2560,
@@ -337,7 +338,7 @@ window.MAKIETA_USTAWIENIA = {
  },
  "rzuty3d": {
   "3": {
-   "10": "obrazy/rzut3d/b3-m10.webp?v=1",
+   "10": "obrazy/rzut3d/b3-m10-spacer.webp?v=1",
    "11": "obrazy/rzut3d/b3-m11.webp?v=1",
    "12": "obrazy/rzut3d/b3-m12.webp?v=1",
    "13": "obrazy/rzut3d/b3-m13.webp?v=1",
